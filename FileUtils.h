@@ -36,32 +36,21 @@ inline bool giaiMaTruong(const std::string &s,std::string &result) {
     }
     return true;
 }
-inline bool thayFile(const std::string &temp,const char *dest);
-inline bool ghiDuLieuMotDong(const std::string &fields,const char *path) {
-    const std::string temp=std::string(path)+".tmp";
-    std::ofstream out(temp.c_str(),std::ios::trunc);
-    if(!out)return false;
+inline bool maHoaDongTruong(std::ostream &out,const std::string &fields) {
     std::istringstream input(fields);std::string field;bool first=true;
     while(std::getline(input,field)) {
         if(!first)out<<" | ";
         out<<maHoaTruong(field);first=false;
     }
-    out<<'\n';out.close();
-    return bool(out)&&thayFile(temp,path);
+    return bool(out);
 }
-// Chỉ nhận định dạng một dòng có dấu |; dùng luồng trường để kiểm tra dữ liệu.
-inline bool docDuLieuFile(const char *path,std::string &fields) {
-    std::ifstream input(path);if(!input)return false;
-    std::ostringstream buffer;buffer<<input.rdbuf();
-    if(input.bad())return false;
-    std::string text=buffer.str();
-    if(!text.empty()&&text.back()=='\n')text.pop_back();
-    if(!text.empty()&&text.back()=='\r')text.pop_back();
-    if(text.find('|')==std::string::npos||text.find_first_of("\r\n")!=std::string::npos)return false;
+// Tách một dòng có dấu | thành luồng các trường đã giải mã, mỗi trường kết thúc bằng '\n'.
+inline bool tachDongTruong(const std::string &line,std::string &fields) {
+    if(line.empty()||line.find('|')==std::string::npos||line.find_first_of("\r\n")!=std::string::npos)return false;
     fields.clear();std::size_t start=0;
     for(;;) {
-        const std::size_t end=text.find('|',start);
-        std::string field=text.substr(start,end==std::string::npos?end:end-start);
+        const std::size_t end=line.find('|',start);
+        std::string field=line.substr(start,end==std::string::npos?end:end-start);
         const std::size_t first=field.find_first_not_of(" \t");
         if(first==std::string::npos)return false;
         field=field.substr(first,field.find_last_not_of(" \t")-first+1);
@@ -73,6 +62,30 @@ inline bool docDuLieuFile(const char *path,std::string &fields) {
         start=end+1;
     }
     return true;
+}
+inline bool thayFile(const std::string &temp,const char *dest);
+inline bool ghiDuLieuNhieuDong(const std::string &content,const char *path) {
+    const std::string temp=std::string(path)+".tmp";
+    std::ofstream out(temp.c_str(),std::ios::trunc);
+    if(!out)return false;
+    out<<content;out.close();
+    return bool(out)&&thayFile(temp,path);
+}
+inline bool ghiDuLieuMotDong(const std::string &fields,const char *path) {
+    std::ostringstream out;
+    if(!maHoaDongTruong(out,fields))return false;
+    out<<'\n';
+    return ghiDuLieuNhieuDong(out.str(),path);
+}
+// Chỉ nhận định dạng một dòng có dấu |; dùng luồng trường để kiểm tra dữ liệu.
+inline bool docDuLieuFile(const char *path,std::string &fields) {
+    std::ifstream input(path);if(!input)return false;
+    std::ostringstream buffer;buffer<<input.rdbuf();
+    if(input.bad())return false;
+    std::string text=buffer.str();
+    if(!text.empty()&&text.back()=='\n')text.pop_back();
+    if(!text.empty()&&text.back()=='\r')text.pop_back();
+    return tachDongTruong(text,fields);
 }
 inline bool docSo(std::istream &in,int &n) {
     std::string s; if(!std::getline(in,s))return false;
