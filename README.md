@@ -39,17 +39,19 @@ Các danh sách đầu vào cần được khởi tạo và có liên kết hợ
 ---
 
 
-## Đọc/ghi file một dòng
+## Đọc/ghi file dữ liệu
 
-`DauSach/DauSach_File.cpp`, `DocGia/DocGia_File.cpp` và `FileUtils.h` dùng file UTF-8, mỗi file một dòng, các trường phân cách bằng ` | `. Chỉ đọc định dạng này; file nhiều dòng cũ và `DOCGIA_V1` bị từ chối. Dấu `|` trong nội dung được lưu thành `%7C`, dấu `%` thành `%25`; khi đọc sẽ giải mã lại. Khoảng trắng quanh trường được bỏ khi đọc.
+- `DauSach/DauSach_File.cpp` dùng file UTF-8 phân cách bằng ` | `: dòng 1 là header `DAUSACH_V1 | <soDauSach>`, mỗi dòng tiếp theo là trọn bộ một đầu sách kèm các bản sao DMS của nó. Dấu `|` trong nội dung được lưu thành `%7C`, dấu `%` thành `%25`, `\n` thành `%0A`, `\r` thành `%0D`; khi đọc sẽ giải mã lại và bỏ khoảng trắng quanh trường. Chỉ đọc định dạng này; file 1 dòng cũ, file nhiều trường rời hoặc thiếu/thừa dòng đều bị từ chối.
+- `DocGia/DocGia_File.cpp` giữ nguyên theo module của Hiếu.
 
 Ví dụ một đầu sách có một cuốn sẵn sàng cho mượn:
 
 ```text
-DAUSACH_V1 | 1 | CS101 | Cấu trúc dữ liệu | 300 | Nguyễn Văn An | 2025 | Tin học | 1 | CS101_1 | 0 | Kệ A1
+DAUSACH_V1 | 1
+CS101 | Cấu trúc dữ liệu | 300 | Nguyễn Văn An | 2025 | Tin học | 1 | CS101_1 | 0 | Kệ A1
 ```
 
-Thứ tự: phiên bản, số đầu sách; với mỗi đầu sách: ISBN, tên, số trang, tác giả, năm, thể loại, số cuốn; với mỗi cuốn: mã, trạng thái, vị trí.
+Thứ tự dòng 1: phiên bản, số đầu sách. Thứ tự mỗi dòng đầu sách: ISBN, tên, số trang, tác giả, năm, thể loại, số cuốn; tiếp theo là từng cuốn gồm mã, trạng thái, vị trí.
 
 Ví dụ một độc giả chưa có lịch sử mượn, mã lớn nhất từng cấp là 5:
 
